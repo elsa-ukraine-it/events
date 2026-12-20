@@ -131,7 +131,7 @@ if (CFG.privat.card && amount) links.push({ href: "https://next.privat24.ua/rd/t
   t: "Переказ на картку ПриватБанку", s: "Сума й коментар уже вписані" });
 const pay = $("pay");
 if (!links.length) {
-  pay.innerHTML = `<a class="btn" aria-disabled="true"><span>Кнопки оплати з'являться тут<small>${todo("банка monobank, картка Приват, IBAN")}</small></span></a>`;
+  pay.innerHTML = `<a class="btn" aria-disabled="true"><span>Кнопки оплати з’являться тут<small>${todo("банка monobank, картка Приват, IBAN")}</small></span></a>`;
 } else {
   pay.innerHTML = links.map(l => `<a class="btn${l.primary ? " primary" : ""}" href="${l.href}" target="_blank" rel="noopener"><span>${l.t}<small>${l.s}</small></span><span class="arr">→</span></a>`).join("");
 }
