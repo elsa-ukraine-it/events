@@ -15,24 +15,30 @@ html{-webkit-text-size-adjust:100%}
 body{font-family:Lato,Carlito,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5;font-size:17px}
 a{color:var(--blue)}
 .top{background:var(--blue);color:#fff}
-.top .in{max-width:640px;margin:0 auto;padding:22px 22px 24px;display:flex;align-items:center;gap:26px}
+.top .in{max-width:640px;margin:0 auto;padding:24px 22px 26px;display:flex;align-items:center;gap:48px}
 .top img{height:84px;width:auto;display:block}
-.ev{font-weight:900;text-transform:uppercase;font-size:22px;line-height:1.1}
-.ev small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:14px;margin-top:8px}
-@media (max-width:520px){.top .in{flex-direction:column;align-items:flex-start;gap:18px}.top img{height:72px}.ev{font-size:32px;line-height:1}.ev .l2{display:block}}
+.ev{font-weight:900;text-transform:uppercase;font-size:28px;line-height:1}
+.ev .l2{display:block}
+.ev .rule{display:block;height:3px;background:var(--orange);margin:10px 0}
+.ev small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:14px;line-height:1.2}
+@media (max-width:520px){.top .in{flex-direction:column;align-items:flex-start;gap:36px}.top img{height:72px}.ev{font-size:32px}}
 main{max-width:640px;margin:0 auto;padding:30px 22px 48px}
-h1{font-weight:900;font-size:clamp(24px,7.4vw,32px);line-height:1.15;color:var(--blue);text-transform:uppercase}
-h1::after{content:"";display:block;width:70%;height:3px;background:var(--orange);margin-top:14px}
+h1{font-weight:900;font-size:clamp(24px,6.4vw,31px);line-height:1.15;color:var(--blue);text-transform:uppercase}
 .lead{margin-top:16px}
 h2{font-size:16px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--blue);margin:40px 0 12px}
-details{margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:0 16px}
-details summary{cursor:pointer;font-weight:700;color:var(--blue);padding:14px 0;list-style-position:inside}
+details{margin-top:24px;border:2px solid var(--line);border-radius:10px;padding:0 18px}
+details summary{cursor:pointer;font-weight:700;color:var(--blue);padding:15px 26px 15px 0;list-style:none;position:relative}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
 details[open]{padding-bottom:16px}
 details h2{margin-top:14px}
 .more{margin-top:16px}
 @media (max-width:360px){.ref{flex-wrap:wrap}.ref .copy{width:100%}}
 .sum{padding:18px 20px;background:var(--soft);border-radius:10px}
 .sum .v{font-size:34px;font-weight:900;color:var(--blue);line-height:1.1}
+.sum .v.tbd{font-size:17px;font-weight:400;color:var(--grey)}
+.meta{font-size:15px;color:var(--grey);margin-top:8px}
 .sum .note{font-size:15px;margin-top:6px}
 .pay{display:flex;flex-direction:column;gap:10px}
 .btn{display:block;text-decoration:none;border-radius:10px;padding:15px 18px;border:2px solid var(--blue);color:var(--blue);background:#fff;font-weight:700;font-size:17px}
@@ -56,12 +62,12 @@ footer{max-width:640px;margin:0 auto;padding:0 22px 40px;color:var(--grey);font-
 <body>
 <header class="top"><div class="in">
   <img src="img/elsa-ukraine-white.png" alt="ELSA Ukraine">
-  <div class="ev">Зимова <span class="l2">вечірка</span><small>Тернопіль, 16–17 січня 2027</small></div>
+  <div class="ev">Зимова <span class="l2">вечірка</span><span class="rule"></span><small>Тернопіль, 16–17 січня 2027</small></div>
 </div></header>
 
 <main>
   <h1>Реєстрацію отримали</h1>
-  <p class="lead" id="lead">Анкету маємо. Лишилося оплатити внесок.</p>
+  <p class="lead" id="lead">Лишилося оплатити внесок. Щойно оплатите, місце ваше.</p>
 
   <h2>До сплати</h2>
   <div class="sum">
@@ -73,7 +79,7 @@ footer{max-width:640px;margin:0 auto;padding:0 22px 40px;color:var(--grey);font-
   <div class="pay" id="pay"></div>
 
   <details id="manualBox">
-  <summary>Платите вручну за IBAN?</summary>
+  <summary>Реквізити для оплати вручну (IBAN)</summary>
   <div id="refBlock">
     <h2>Коментар до платежу</h2>
     <div class="ref"><code id="ref">—</code><button class="copy" data-copy="ref" type="button">Скопіювати</button></div>
@@ -117,9 +123,12 @@ const contactHtml = CFG.contact.name || tg
   ? [CFG.contact.name, tg && `<a href="https://t.me/${tg.slice(1)}">${tg}</a>`].filter(Boolean).join(", ")
   : "";
 
-if (first || last) $("lead").textContent = `${[first, last].filter(Boolean).join(" ")} — анкету маємо. Лишилося оплатити внесок.`;
-if (sid) $("lead").insertAdjacentHTML("afterend", `<p class="hint">Посилання на цю сторінку також прийде вам на пошту.</p>`);
-$("amount").textContent = amount ? `${amount} грн` : "Уточнюємо";
+const meta = [];
+if (first || last) meta.push(`Анкета: ${[first, last].filter(Boolean).join(" ")}${stayAns ? (stay ? " · з ночівлею" : " · без ночівлі") : ""}`);
+if (sid) meta.push("Посилання на цю сторінку прийде й на пошту. Немає листа — перевірте «Спам» і «Промоакції».");
+meta.reverse().forEach(t => $("lead").insertAdjacentHTML("afterend", `<p class="meta">${t}</p>`));
+$("amount").textContent = amount ? `${amount} грн` : "Суму уточнюємо";
+if (!amount) $("amount").classList.add("tbd");
 const due = CFG.payBy ? ` Оплатіть до ${CFG.payBy}.` : "";
 $("amountNote").textContent = ((!stayAns ? "" : stay
   ? "Разом із ночівлею в готелі «Джентльмен» з 16 на 17 січня." + (extra ? " Додаткову ніч оплатите окремо — напишемо вам у Telegram." : "")
@@ -147,26 +156,27 @@ if (!links.length) {
 } else {
   pay.innerHTML = links.map(l => `<a class="btn${l.primary ? " primary" : ""}" href="${l.href}" target="_blank" rel="noopener">${l.t}<small>${l.s}</small></a>`).join("");
   const hints = ["Не змінюйте суму й коментар: за ними ми знаходимо ваш платіж."];
-  if (nbuUrl) hints.push("Відкрилася сторінка НБУ замість банку? Так буває в браузері Telegram. Відкрийте цю сторінку в Safari чи Chrome або платіть за реквізитами нижче.");
+  const inTelegram = !!window.TelegramWebviewProxy || /Telegram/i.test(navigator.userAgent);
+  if (nbuUrl && inTelegram) hints.push("Відкрилася сторінка НБУ замість банку? Так буває в браузері Telegram. Відкрийте цю сторінку в Safari чи Chrome або заплатіть за реквізитами нижче.");
   hints.forEach(t => { const p = document.createElement("p"); p.className = "hint"; p.textContent = t; $("manualBox").before(p); });
 }
 if (nbuUrl && window.qrcode) {
   const qr = qrcode(0, "M"); qr.addData(nbuUrl); qr.make();
   const box = document.createElement("div"); box.className = "qr on";
-  box.innerHTML = qr.createImgTag(4, 0) + "<p>Сидите за компʼютером? Відскануйте QR-код камерою телефону, і платіж відкриється в банку з уже вписаними реквізитами.</p>";
+  box.innerHTML = qr.createImgTag(4, 0) + "<p>Сидите за компʼютером? Наведіть камеру телефону на QR-код: платіж відкриється в застосунку банку.</p>";
   pay.after(box);
 }
 if (CFG.nbu.iban && links.length) {
   const iban = CFG.nbu.iban.replace(/\s/g, "");
   $("manual").innerHTML = `<h2>Реквізити для переказу вручну</h2>
    <div class="ref"><code id="iban" data-raw="${iban}">${iban.replace(/(.{4})/g, "$1 ").trim()}</code><button class="copy" data-copy="iban" type="button">Скопіювати</button></div>
-   <p class="hint">Отримувач: ${CFG.nbu.name} (банка ELSA Ternopil)</p>`;
+   <p class="hint">Отримувач: ${CFG.nbu.name} (банка ELSA Ternopil)</p>${nbuUrl ? `<p class="hint">Кнопка відкрила сторінку НБУ, а не банк? Відкрийте цю сторінку в Safari чи Chrome.</p>` : ""}`;
 }
 $("next").innerHTML = (links.length
-  ? ["Платіж побачимо самі за 10–15 хвилин — скриншот надсилати не треба.", "За кілька днів до вечірки додамо вас у чат учасників у Telegram."]
-  : ["Щойно реквізити будуть готові, напишемо вам у Telegram.", "За кілька днів до вечірки додамо вас у чат учасників."]
+  ? ["Платежі звіряємо автоматично. За 10–15 хвилин після оплати надішлемо підтвердження на пошту, скриншот не потрібен.", "За кілька днів до вечірки додамо вас до Telegram-чату учасників."]
+  : ["За кілька днів до вечірки додамо вас до Telegram-чату учасників."]
 ).map(t => `<li>${t}</li>`).join("");
-if (contactHtml) $("more").innerHTML = `Платили з чужої картки, без коментаря або помилилися в анкеті? Не заповнюйте її вдруге — напишіть нам: ${contactHtml}.`;
+if (contactHtml) $("more").innerHTML = `Платили з чужої картки, без коментаря або помилилися в анкеті? Не заповнюйте анкету вдруге, а напишіть нам: ${contactHtml}.`;
 if (!sid && !first) $("err").innerHTML = `<div class="err">Ця сторінка відкривається після реєстрації. Якщо ви ще не зареєструвалися, <a href="https://tally.so/r/BE1R95">заповніть форму</a>.</div>`;
 
 document.addEventListener("click", e => {

@@ -13,11 +13,13 @@
  *   TG_BOT_TOKEN — (необов'язково) токен бота для сповіщень
  *   TG_CHAT_ID   — (необов'язково) чат організаторів
  *   REPLY_TO     — (необов'язково) пошта, на яку учасники відповідатимуть на лист з оплатою
- *   MAIL_OFF     — (необов'язково) будь-яке значення вимикає листи з посиланням на оплату
+ *   MAIL_OFF     — (необов'язково) будь-яке значення вимикає обидва листи учасникам
+ *   CONTACT      — (необов'язково) контакт для листа-підтвердження, напр. «Олена, @olena»
  * Токени не записуються ні в код, ні в таблицю.
  *
  * Крім звірки, скрипт кожні 10 хвилин надсилає новим учасникам лист із посиланням на їхню
- * сторінку оплати (Tally на безкоштовному тарифі сам такого листа не шле). Кожному — один раз.
+ * сторінку оплати (Tally на безкоштовному тарифі сам такого листа не шле), а коли внесок оплачено
+ * повністю — лист «Оплату отримали». Кожен лист — один раз на заявку.
  */
 
 const SRC_SHEET = 'Аркуш1';          // сюди пише Tally
@@ -145,6 +147,28 @@ function sendPayLinks_(ss) {
   props_().setProperty('MAILED', JSON.stringify([...sent]));
 }
 
+/** Лист «Оплату отримали» — один раз, коли заявка вперше стала «Оплачено». */
+function sendPaidConfirmations_(paidRows) {
+  if (props_().getProperty('MAIL_OFF') || !paidRows.length) return;
+  const done = new Set(JSON.parse(props_().getProperty('CONFIRMED') || '[]'));
+  const contact = props_().getProperty('CONTACT') || '';
+  const replyTo = props_().getProperty('REPLY_TO') || '';
+  let quota = Math.min(MailApp.getRemainingDailyQuota(), 50);
+  paidRows.forEach(({ id, to }) => {
+    if (done.has(id) || quota <= 0) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to) || /@example\.(com|org)$/i.test(to)) { done.add(id); return; }
+    const lines = ['Добрий день!', '', 'Оплату за Зимову вечірку (Тернопіль, 16–17 січня 2027) отримали, місце ваше. ' +
+      'За кілька днів до вечірки додамо вас до Telegram-чату учасників.', ''];
+    if (contact) lines.push('Є питання — пишіть: ' + contact + '.', '');
+    lines.push('ELSA Ternopil');
+    const opt = { to, subject: 'Оплату отримали — Зимова вечірка ELSA Ukraine', body: lines.join('\n'), name: 'ELSA Ternopil' };
+    if (replyTo) opt.replyTo = replyTo;
+    MailApp.sendEmail(opt);
+    done.add(id); quota--;
+  });
+  props_().setProperty('CONFIRMED', JSON.stringify([...done]));
+}
+
 // ---------- зведення ----------
 
 // коментар міг бути набраний кирилицею (ЗВ27, К4F2): зводимо схожі літери до латиниці й шукаємо «27-КОД» або «27 КОД»
@@ -164,7 +188,9 @@ function buildList_(ss, payments) {
   const col = (...names) => head.findIndex(h => names.map(norm_).includes(norm_(h)));
   const C = { id: col('Submission ID'), at: col('Submitted at'), first: col("Ім'я", 'Імʼя'), last: col('Прізвище'),
     tg: col('Telegram'), lo: col('Ваш осередок', 'Ваш Локальний осередок'),
-    stay: col('Ночуєте в готелі?', 'Чи потрібне Вам проживання?'), receipt: col('Квитанція про оплату') };
+    stay: col('Ночуєте в готелі?', 'Чи потрібне Вам проживання?'), receipt: col('Квитанція про оплату'),
+    email: col('Електронна пошта', 'Email') };
+  const paidRows = [];
   const feeStay = Number(props_().getProperty('FEE') || 0), feeNoStay = Number(props_().getProperty('FEE_NOSTAY') || 0);
 
   const used = new Set(); const links = {};
@@ -186,8 +212,11 @@ function buildList_(ss, payments) {
     const receipt = C.receipt >= 0 ? r[C.receipt] : '';
     const status = !hit ? (receipt ? 'Чек є, у банці не знайдено' : 'Не оплачено')
       : (fee && paid < fee ? `Недоплата: ${paid} з ${fee}` : fee && paid > fee ? `Переплата: ${paid} з ${fee}, перевірити вручну` : 'Оплачено');
+    if (status === 'Оплачено' && C.email >= 0) paidRows.push({ id: String(r[C.id]), to: String(r[C.email] || '').trim() });
     return [r[C.last], r[C.first], r[C.lo], r[C.tg], r[C.stay], status, paid || '', hit ? hit[1] : '', receipt || '', r[C.id]];
   });
+
+  try { sendPaidConfirmations_(paidRows); } catch (e) { notify_('Листи-підтвердження не надіслались: ' + e.message); }
 
   const sh = ss.getSheetByName(LIST_SHEET) || ss.insertSheet(LIST_SHEET, 0);
   sh.clearContents();
