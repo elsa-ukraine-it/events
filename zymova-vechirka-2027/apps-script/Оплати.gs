@@ -96,6 +96,12 @@ function pullJarStatement_(ss) {
 
 // ---------- зведення ----------
 
+// коментар міг бути набраний кирилицею (ЗВ27, К4F2): зводимо схожі літери до латиниці й шукаємо «27-КОД» або «27 КОД»
+const LOOKALIKE_ = { 'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','Х':'X','І':'I','З':'3' };
+const codeIn_ = (comment, code) => {
+  const c = String(comment || '').toUpperCase().replace(/[АВЕКМНОРСТХІЗ]/g, ch => LOOKALIKE_[ch]).replace(/\s+/g, ' ');
+  return new RegExp('27[- ]?' + code.replace(/[^A-Z0-9]/g, '') + '(?![A-Z0-9])').test(c);
+};
 const norm_ = s => String(s || '').toLowerCase().replace(/[ʼ'’`]/g, '').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
 
 function buildList_(ss, payments) {
@@ -105,16 +111,21 @@ function buildList_(ss, payments) {
   const head = data[0].map(String);
   // назви колонок Tally бере із запитань; приймаємо й старі, й нові формулювання
   const col = (...names) => head.findIndex(h => names.map(norm_).includes(norm_(h)));
-  const C = { id: col('Submission ID'), at: col('Submitted at'), first: col("Ім'я"), last: col('Прізвище'),
+  const C = { id: col('Submission ID'), at: col('Submitted at'), first: col("Ім'я", 'Імʼя'), last: col('Прізвище'),
     tg: col('Telegram'), lo: col('Ваш осередок', 'Ваш Локальний осередок'),
     stay: col('Ночуєте в готелі?', 'Чи потрібне Вам проживання?'), receipt: col('Квитанція про оплату') };
   const feeStay = Number(props_().getProperty('FEE') || 0), feeNoStay = Number(props_().getProperty('FEE_NOSTAY') || 0);
 
   const used = new Set(); const links = {};
+  // платіж із чужим кодом не віддаємо нікому за прізвищем (сестра платить за брата з тим самим прізвищем)
+  const allCodes = data.slice(1).map(r => String(r[C.id] || '').slice(-4).toUpperCase()).filter(c => c.length === 4);
   const rows = data.slice(1).filter(r => r[C.id]).map(r => {
     const last = norm_(r[C.last]), first = norm_(r[C.first]);
-    // усі надходження, де в коментарі або в імені платника є прізвище (і початок імені), — платити можна частинами
-    const hits = payments.filter(p => !used.has(p[0]) && last.length > 2 &&
+    // 1) код заявки з коментаря (ZV27-XXXX, де XXXX — останні 4 символи Submission ID); 2) якщо коду немає — прізвище й початок імені
+    const code = String(r[C.id] || '').slice(-4).toUpperCase();
+    const byCode = code.length === 4 ? payments.filter(p => !used.has(p[0]) && codeIn_(p[4], code)) : [];
+    const hits = byCode.length ? byCode : payments.filter(p => !used.has(p[0]) && last.length > 2 &&
+      !allCodes.some(c => c !== code && codeIn_(p[4], c)) &&
       (norm_(p[4]).includes(last) || norm_(p[3]).includes(last)) &&
       (first.length < 2 || norm_(p[4] + ' ' + p[3]).includes(first.slice(0, 3))));
     hits.forEach(h => { used.add(h[0]); links[h[0]] = `${r[C.last]} ${r[C.first]}`; });
@@ -123,7 +134,7 @@ function buildList_(ss, payments) {
     const fee = /^ні/i.test(String(r[C.stay] || '')) ? feeNoStay : feeStay;
     const receipt = C.receipt >= 0 ? r[C.receipt] : '';
     const status = !hit ? (receipt ? 'Чек є, у банці не знайдено' : 'Не оплачено')
-      : (fee && paid < fee ? `Недоплата: ${paid} з ${fee}` : 'Оплачено');
+      : (fee && paid < fee ? `Недоплата: ${paid} з ${fee}` : fee && paid > fee ? `Переплата: ${paid} з ${fee}, перевірити вручну` : 'Оплачено');
     return [r[C.last], r[C.first], r[C.lo], r[C.tg], r[C.stay], status, paid || '', hit ? hit[1] : '', receipt || '', r[C.id]];
   });
 
