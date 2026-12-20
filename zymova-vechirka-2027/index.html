@@ -135,6 +135,11 @@ if (!links.length) {
 } else {
   pay.innerHTML = links.map(l => `<a class="btn${l.primary ? " primary" : ""}" href="${l.href}" target="_blank" rel="noopener"><span>${l.t}<small>${l.s}</small></span><span class="arr">→</span></a>`).join("");
 }
+if (nbuUrl) {
+  const h = document.createElement("p"); h.className = "hint";
+  h.textContent = "Кнопка «Приват24 чи інший банк» відкриває застосунок банку. Якщо замість нього відкрилась сторінка НБУ (так буває в браузері Telegram), відкрийте цю сторінку в Safari чи Chrome або перекажіть за реквізитами нижче.";
+  pay.after(h);
+}
 if (nbuUrl && window.qrcode) {
   const qr = qrcode(0, "M"); qr.addData(nbuUrl); qr.make();
   const box = document.createElement("div"); box.className = "qr on";
