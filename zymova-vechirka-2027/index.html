@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Оплата внеску · Зимова вечірка ELSA Ukraine</title>
+<style>
+@font-face{font-family:Lato;src:url(fonts/Lato-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Lato;src:url(fonts/Lato-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Lato;src:url(fonts/Lato-Black.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{--blue:#0a3087;--orange:#ff7400;--ink:#111;--grey:#666;--line:#e3e6ee;--soft:#f4f6fb}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Lato,Carlito,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5;font-size:17px}
+a{color:var(--blue)}
+.top{background:var(--blue);color:#fff}
+.top .in{max-width:640px;margin:0 auto;padding:22px 22px 26px;display:flex;align-items:center;gap:18px}
+.top img{height:46px;width:auto;display:block}
+.top .bar{width:2px;align-self:stretch;background:var(--orange)}
+.top .ev{font-weight:900;text-transform:uppercase;letter-spacing:.4px;font-size:17px;line-height:1.2}
+.top .ev small{display:block;white-space:nowrap;font-weight:700;font-size:13px;letter-spacing:1.2px;opacity:.85;margin-top:4px}
+main{max-width:640px;margin:0 auto;padding:30px 22px 60px}
+h1{font-weight:900;font-size:30px;line-height:1.15;color:var(--blue)}
+.lead{margin-top:10px;color:#333}
+.sum{margin:26px 0 8px;padding:18px 20px;border-left:4px solid var(--orange);background:var(--soft)}
+.sum .k{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--grey);font-weight:700}
+.sum .v{font-size:34px;font-weight:900;color:var(--blue);line-height:1.1;margin-top:2px}
+.sum .note{font-size:15px;color:#333;margin-top:6px}
+h2{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--grey);font-weight:700;margin:30px 0 12px}
+.pay{display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;border-radius:10px;padding:16px 18px;border:2px solid var(--blue);color:var(--blue);background:#fff;font-weight:700;font-size:17px;min-height:64px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn span small{display:block;font-weight:400;font-size:14px;opacity:.85;margin-top:2px}
+.btn .arr{font-size:22px;line-height:1}
+.btn[aria-disabled=true]{border-style:dashed;border-color:#c9cfdd;color:#8a93a8;background:#fff;pointer-events:none}
+.ref{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:4px}
+.ref code{font-family:inherit;font-weight:700;font-size:17px;flex:1;word-break:break-word}
+.copy{font:inherit;font-size:14px;font-weight:700;color:var(--blue);background:none;border:1px solid var(--blue);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.hint{font-size:15px;color:var(--grey);margin-top:8px}
+.qr{display:none;gap:18px;align-items:center;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:10px}
+.qr canvas,.qr img{width:150px;height:150px;image-rendering:pixelated}
+.qr p{font-size:15px;color:#333}
+@media (min-width:760px) and (hover:hover){.qr.on{display:flex}}
+ol.next{margin:6px 0 0 20px}
+ol.next li{margin:6px 0}
+.todo{color:#b35200;background:#fff1e4;font-weight:700;padding:0 4px;border-radius:3px}
+footer{max-width:640px;margin:0 auto;padding:0 22px 40px;color:var(--grey);font-size:14px}
+.err{background:#fff1e4;border-left:4px solid var(--orange);padding:14px 16px;margin-top:20px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <img src="img/elsa-ukraine-white.png" alt="ELSA Ukraine">
+  <div class="bar"></div>
+  <div class="ev">Зимова вечірка<small>Тернопіль · 16–17.01.2027</small></div>
+</div></header>
+
+<main>
+  <h1 id="hi">Реєстрацію отримали</h1>
+  <p class="lead">Лишився один крок: оплатити внесок. Місце ваше, щойно гроші надійдуть.</p>
+
+  <div class="sum">
+    <div class="k">До сплати</div>
+    <div class="v" id="amount">—</div>
+    <div class="note" id="amountNote"></div>
+  </div>
+
+  <h2>Як оплатити</h2>
+  <div class="pay" id="pay"></div>
+
+  <h2>Призначення платежу</h2>
+  <div class="ref"><code id="ref">—</code><button class="copy" data-copy="ref" type="button">Скопіювати</button></div>
+  <p class="hint">У кнопках вище воно вже вписане. Якщо платите вручну, вставте його в коментар, щоб ми знайшли ваш переказ.</p>
+
+  <div id="manual"></div>
+
+  <h2>Що далі</h2>
+  <ol class="next">
+    <li>Оплату побачимо автоматично протягом 10–15 хвилин.</li>
+    <li id="receiptItem">Платили з чужої картки чи без коментаря? Напишіть нам, щоб ми знайшли переказ.</li>
+    <li>За кілька днів до вечірки напишемо вам у Telegram і додамо в чат учасників.</li>
+  </ol>
+
+  <div id="err"></div>
+</main>
+<footer id="contact"></footer>
+
+<script src="qrcode.js"></script>
+<script>
+/* ===== Налаштування (заповнює скарбник; усе тут публічне, як і реквізити на будь-якому оголошенні) ===== */
+const CFG = {
+  fee:   { stay: 1850, nostay: null },          // nostay: сума без проживання, коли визначать
+  mono:  { jar: "" },                            // sendId банки: частина після send.monobank.ua/jar/
+  privat:{ card: "" },                           // необовʼязково: картка ПриватБанку (такі платежі автоматично НЕ звіряються)
+  nbu:   { name: "", iban: "", code: "" },      // IBAN банки monobank (видно на сторінці банки), імʼя власника, його РНОКПП: так гроші з Привату теж падають у банку й звіряються автоматично
+  contact: { name: "", tg: "" },                 // хто відповідає на питання
+  refPrefix: "ЗВ27"
+};
+/* ======================================================================================================= */
+
+const q = new URLSearchParams(location.search);
+const first = (q.get("n") || "").trim(), last = (q.get("s") || "").trim(), sid = (q.get("sid") || "").trim();
+const stayAns = (q.get("stay") || "").trim();
+const stay = !/^ні/i.test(stayAns);
+const amount = stay ? CFG.fee.stay : CFG.fee.nostay;
+const ref = [CFG.refPrefix, last, first].filter(Boolean).join(" ").slice(0, 90);
+const $ = id => document.getElementById(id);
+const todo = t => `<span class="todo">[ДОПИСАТИ: ${t}]</span>`;
+
+if (first) $("hi").textContent = `Дякуємо, ${first}! Реєстрацію отримали`;
+$("amount").innerHTML = amount ? `${amount.toLocaleString("uk-UA")} грн` : todo("сума без проживання");
+$("amountNote").textContent = stayAns ? (stay ? "З проживанням у готелі «Джентльмен» з 16 на 17 січня." : "Без проживання.") : "";
+$("ref").textContent = ref;
+
+// monobank читає адресу в нижньому регістрі, тому кодуємо кожен байт коментаря (%XX зберігає регістр)
+const pctAll = s => Array.from(new TextEncoder().encode(s)).map(b => "%" + b.toString(16).toUpperCase().padStart(2, "0")).join("");
+const b64url = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+const links = [];
+if (CFG.mono.jar && amount) links.push({ primary: true, href: `https://send.monobank.ua/jar/${CFG.mono.jar}?a=${amount}&t=${pctAll(ref)}`,
+  t: "Оплатити через monobank", s: "Картка будь-якого банку, Apple Pay, Google Pay" });
+let nbuUrl = "";
+if (CFG.nbu.iban && CFG.nbu.name && CFG.nbu.code && amount) {
+  // Платіжне посилання НБУ, формат 002: відкривається в Приват24, monobank, ПУМБ та інших банках з уже вписаними реквізитами
+  const payload = ["BCD", "002", "1", "UCT", "", CFG.nbu.name, CFG.nbu.iban, "UAH" + amount, CFG.nbu.code, "", "", ref, ""].join("\n");
+  nbuUrl = "https://bank.gov.ua/qr/" + b64url(payload);
+  links.push({ href: nbuUrl, t: "Оплатити в Приват24 чи іншому банку", s: "Відкриється ваш банківський застосунок, реквізити вже вписані" });
+}
+if (CFG.privat.card && amount) links.push({ href: "https://next.privat24.ua/rd/transfer_to_card/" + encodeURIComponent(JSON.stringify({ to: CFG.privat.card, amt: String(amount), ccy: "UAH", comment: ref.length >= 5 ? ref : ref + " ELSA" })),
+  t: "Переказ на картку ПриватБанку", s: "Сума й коментар уже вписані" });
+const pay = $("pay");
+if (!links.length) {
+  pay.innerHTML = `<a class="btn" aria-disabled="true"><span>Кнопки оплати з'являться тут<small>${todo("банка monobank, картка Приват, IBAN")}</small></span></a>`;
+} else {
+  pay.innerHTML = links.map(l => `<a class="btn${l.primary ? " primary" : ""}" href="${l.href}" target="_blank" rel="noopener"><span>${l.t}<small>${l.s}</small></span><span class="arr">→</span></a>`).join("");
+}
+if (nbuUrl && window.qrcode) {
+  const qr = qrcode(0, "M"); qr.addData(nbuUrl); qr.make();
+  const box = document.createElement("div"); box.className = "qr on";
+  box.innerHTML = qr.createImgTag(4, 0) + "<p>Сидите за компʼютером? Відскануйте камерою телефона, і платіж відкриється в банку з уже вписаними реквізитами.</p>";
+  pay.after(box);
+}
+if (CFG.nbu.iban) {
+  $("manual").innerHTML = `<h2>Реквізити для переказу вручну</h2>
+   <div class="ref"><code id="iban">${CFG.nbu.iban}</code><button class="copy" data-copy="iban" type="button">Скопіювати</button></div>
+   <p class="hint">Отримувач: ${CFG.nbu.name}</p>`;
+}
+$("contact").innerHTML = "Питання щодо оплати: " + (CFG.contact.name ? `${CFG.contact.name}${CFG.contact.tg ? `, <a href="https://t.me/${CFG.contact.tg.replace(/^@/, "")}">${CFG.contact.tg}</a>` : ""}` : todo("контакт"));
+if (!sid && !first) $("err").innerHTML = `<div class="err">Ця сторінка відкривається після реєстрації. Якщо ви ще не зареєструвалися, <a href="https://tally.so/r/BE1R95">заповніть форму</a>.</div>`;
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { const t = b.textContent; b.textContent = "Скопійовано"; setTimeout(() => b.textContent = t, 1500); });
+});
+</script>
+</body>
+</html>
