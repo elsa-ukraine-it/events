@@ -16,17 +16,21 @@ body{font-family:Lato,Carlito,"Helvetica Neue",Arial,sans-serif;color:var(--ink)
 a{color:var(--blue)}
 .top{background:var(--blue);color:#fff}
 .top .in{max-width:640px;margin:0 auto;padding:22px 22px 24px;display:flex;align-items:center;gap:26px}
-.top img{height:60px;width:auto;display:block}
+.top img{height:84px;width:auto;display:block}
 .ev{font-weight:900;text-transform:uppercase;font-size:22px;line-height:1.1}
-.ev small{display:block;font-weight:700;text-transform:none;font-size:15px;margin-top:6px}
-.ev::after{content:"";display:block;width:40px;height:3px;background:var(--orange);margin-top:10px}
-@media (max-width:520px){.top .in{flex-direction:column;align-items:flex-start;gap:16px}.top img{height:72px}}
+.ev small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:14px;margin-top:8px}
+@media (max-width:520px){.top .in{flex-direction:column;align-items:flex-start;gap:18px}.top img{height:72px}.ev{font-size:32px;line-height:1}.ev .l2{display:block}}
 main{max-width:640px;margin:0 auto;padding:30px 22px 48px}
 h1{font-weight:900;font-size:clamp(24px,7.4vw,32px);line-height:1.15;color:var(--blue);text-transform:uppercase}
-h1::after{content:"";display:block;width:56px;height:4px;background:var(--orange);margin-top:12px}
+h1::after{content:"";display:block;width:70%;height:3px;background:var(--orange);margin-top:14px}
 .lead{margin-top:16px}
-h2{font-size:16px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--blue);margin:34px 0 12px}
-h2::after{content:"";display:block;width:40px;height:3px;background:var(--orange);margin-top:6px}
+h2{font-size:16px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--blue);margin:40px 0 12px}
+details{margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:0 16px}
+details summary{cursor:pointer;font-weight:700;color:var(--blue);padding:14px 0;list-style-position:inside}
+details[open]{padding-bottom:16px}
+details h2{margin-top:14px}
+.more{margin-top:16px}
+@media (max-width:360px){.ref{flex-wrap:wrap}.ref .copy{width:100%}}
 .sum{padding:18px 20px;background:var(--soft);border-radius:10px}
 .sum .v{font-size:34px;font-weight:900;color:var(--blue);line-height:1.1}
 .sum .note{font-size:15px;margin-top:6px}
@@ -52,12 +56,12 @@ footer{max-width:640px;margin:0 auto;padding:0 22px 40px;color:var(--grey);font-
 <body>
 <header class="top"><div class="in">
   <img src="img/elsa-ukraine-white.png" alt="ELSA Ukraine">
-  <div class="ev">Зимова вечірка<small>Тернопіль, 16–17 січня 2027</small></div>
+  <div class="ev">Зимова <span class="l2">вечірка</span><small>Тернопіль, 16–17 січня 2027</small></div>
 </div></header>
 
 <main>
   <h1>Реєстрацію отримали</h1>
-  <p class="lead" id="lead">Залишилось оплатити внесок — місце ваше, щойно гроші надійдуть.</p>
+  <p class="lead" id="lead">Анкету маємо. Лишилося оплатити внесок.</p>
 
   <h2>До сплати</h2>
   <div class="sum">
@@ -68,6 +72,8 @@ footer{max-width:640px;margin:0 auto;padding:0 22px 40px;color:var(--grey);font-
   <h2>Як оплатити</h2>
   <div class="pay" id="pay"></div>
 
+  <details id="manualBox">
+  <summary>Платите вручну за IBAN?</summary>
   <div id="refBlock">
     <h2>Коментар до платежу</h2>
     <div class="ref"><code id="ref">—</code><button class="copy" data-copy="ref" type="button">Скопіювати</button></div>
@@ -75,13 +81,14 @@ footer{max-width:640px;margin:0 auto;padding:0 22px 40px;color:var(--grey);font-
   </div>
 
   <div id="manual"></div>
+  </details>
 
   <h2>Що далі</h2>
   <ol class="next" id="next"></ol>
+  <p class="more" id="more"></p>
 
   <div id="err"></div>
 </main>
-<footer id="contact"></footer>
 
 <script src="qrcode.js"></script>
 <script>
@@ -109,14 +116,14 @@ const tg = CFG.contact.tg ? CFG.contact.tg.replace(/^@?/, "@") : "";
 const contactHtml = CFG.contact.name || tg
   ? [CFG.contact.name, tg && `<a href="https://t.me/${tg.slice(1)}">${tg}</a>`].filter(Boolean).join(", ")
   : "";
-const writeUs = contactHtml ? `напишіть нам: ${contactHtml}` : "напишіть організаторам ELSA Ternopil";
 
-if (first || last) $("lead").textContent = `Реєстрація на імʼя ${[first, last].filter(Boolean).join(" ")}. Залишилось оплатити внесок — місце ваше, щойно гроші надійдуть.`;
+if (first || last) $("lead").textContent = `${[first, last].filter(Boolean).join(" ")} — анкету маємо. Лишилося оплатити внесок.`;
+if (sid) $("lead").insertAdjacentHTML("afterend", `<p class="hint">Посилання на цю сторінку також прийде вам на пошту.</p>`);
 $("amount").textContent = amount ? `${amount} грн` : "Уточнюємо";
 const due = CFG.payBy ? ` Оплатіть до ${CFG.payBy}.` : "";
-$("amountNote").textContent = (!stayAns ? "" : stay
-  ? "Ночівля в готелі «Джентльмен» з 16 на 17 січня." + (extra ? " Додаткові ночі оплатите окремо — напишемо вам у Telegram." : "")
-  : "Без проживання.") + due;
+$("amountNote").textContent = ((!stayAns ? "" : stay
+  ? "Разом із ночівлею в готелі «Джентльмен» з 16 на 17 січня." + (extra ? " Додаткову ніч оплатите окремо — напишемо вам у Telegram." : "")
+  : "Без ночівлі в готелі.") + due).trim();
 $("ref").textContent = ref;
 
 // monobank переводить адресу в нижній регістр, тому кожен байт коментаря кодуємо як %XX (так регістр зберігається)
@@ -136,12 +143,12 @@ if (CFG.nbu.iban && CFG.nbu.name && CFG.nbu.code && amount) {
 const pay = $("pay");
 if (!links.length) {
   pay.innerHTML = `<div class="wait">Реквізити для оплати зараз оновлюємо. Напишемо вам у Telegram, щойно все буде готово.</div>`;
-  $("refBlock").style.display = "none";
+  $("manualBox").style.display = "none";
 } else {
   pay.innerHTML = links.map(l => `<a class="btn${l.primary ? " primary" : ""}" href="${l.href}" target="_blank" rel="noopener">${l.t}<small>${l.s}</small></a>`).join("");
   const hints = ["Не змінюйте суму й коментар: за ними ми знаходимо ваш платіж."];
-  if (nbuUrl) hints.push("Якщо замість застосунку банку відкрилась сторінка НБУ (так буває в браузері Telegram), відкрийте цю сторінку в Safari чи Chrome або перекажіть за реквізитами нижче.");
-  hints.forEach(t => { const p = document.createElement("p"); p.className = "hint"; p.textContent = t; $("refBlock").before(p); });
+  if (nbuUrl) hints.push("Відкрилася сторінка НБУ замість банку? Так буває в браузері Telegram. Відкрийте цю сторінку в Safari чи Chrome або платіть за реквізитами нижче.");
+  hints.forEach(t => { const p = document.createElement("p"); p.className = "hint"; p.textContent = t; $("manualBox").before(p); });
 }
 if (nbuUrl && window.qrcode) {
   const qr = qrcode(0, "M"); qr.addData(nbuUrl); qr.make();
@@ -155,13 +162,11 @@ if (CFG.nbu.iban && links.length) {
    <div class="ref"><code id="iban" data-raw="${iban}">${iban.replace(/(.{4})/g, "$1 ").trim()}</code><button class="copy" data-copy="iban" type="button">Скопіювати</button></div>
    <p class="hint">Отримувач: ${CFG.nbu.name} (банка ELSA Ternopil)</p>`;
 }
-$("next").innerHTML = [
-  links.length ? "Оплату через кнопки вище побачимо автоматично за 10–15 хвилин." : "",
-  `Платили з чужої картки чи без коментаря? Щоб ми знайшли переказ, ${writeUs}.`,
-  "За кілька днів до вечірки напишемо вам у Telegram і додамо в чат учасників.",
-  `Помилилися в анкеті? Не заповнюйте її вдруге, ${writeUs}.`
-].filter(Boolean).map(t => `<li>${t}</li>`).join("");
-$("contact").innerHTML = CFG.contact.name || tg ? `Є питання про оплату? Пишіть: ${contactHtml}.` : "";
+$("next").innerHTML = (links.length
+  ? ["Платіж побачимо самі за 10–15 хвилин — скриншот надсилати не треба.", "За кілька днів до вечірки додамо вас у чат учасників у Telegram."]
+  : ["Щойно реквізити будуть готові, напишемо вам у Telegram.", "За кілька днів до вечірки додамо вас у чат учасників."]
+).map(t => `<li>${t}</li>`).join("");
+if (contactHtml) $("more").innerHTML = `Платили з чужої картки, без коментаря або помилилися в анкеті? Не заповнюйте її вдруге — напишіть нам: ${contactHtml}.`;
 if (!sid && !first) $("err").innerHTML = `<div class="err">Ця сторінка відкривається після реєстрації. Якщо ви ще не зареєструвалися, <a href="https://tally.so/r/BE1R95">заповніть форму</a>.</div>`;
 
 document.addEventListener("click", e => {

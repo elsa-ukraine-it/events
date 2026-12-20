@@ -12,13 +12,19 @@
  *   FEE_NOSTAY   — внесок без проживання, грн
  *   TG_BOT_TOKEN — (необов'язково) токен бота для сповіщень
  *   TG_CHAT_ID   — (необов'язково) чат організаторів
+ *   REPLY_TO     — (необов'язково) пошта, на яку учасники відповідатимуть на лист з оплатою
+ *   MAIL_OFF     — (необов'язково) будь-яке значення вимикає листи з посиланням на оплату
  * Токени не записуються ні в код, ні в таблицю.
+ *
+ * Крім звірки, скрипт кожні 10 хвилин надсилає новим учасникам лист із посиланням на їхню
+ * сторінку оплати (Tally на безкоштовному тарифі сам такого листа не шле). Кожному — один раз.
  */
 
 const SRC_SHEET = 'Аркуш1';          // сюди пише Tally
 const PAY_SHEET = 'Оплати';          // сирі надходження в банку
 const LIST_SHEET = 'Учасники';       // зведення: хто оплатив
 const TZ = 'Europe/Kyiv';
+const PAY_URL = 'https://elsa-ukraine-it.github.io/events/zymova-vechirka-2027/';
 
 function props_() { return PropertiesService.getScriptProperties(); }
 
@@ -41,6 +47,7 @@ function sync() {
   if (!lock.tryLock(20000)) return;
   try {
     const ss = SpreadsheetApp.getActive();
+    try { sendPayLinks_(ss); } catch (e) { notify_('Листи з оплатою не надіслались: ' + e.message); }
     const payments = pullJarStatement_(ss);
     buildList_(ss, payments);
   } catch (e) {
@@ -92,6 +99,50 @@ function pullJarStatement_(ss) {
   }
   const n = sh.getLastRow() - 1;
   return n > 0 ? sh.getRange(2, 1, n, 6).getValues() : [];
+}
+
+// ---------- листи з посиланням на оплату ----------
+
+function payUrl_(q) {
+  return PAY_URL + '?' + Object.keys(q).filter(k => q[k] !== '' && q[k] != null)
+    .map(k => k + '=' + encodeURIComponent(String(q[k]))).join('&');
+}
+
+/** Новим заявкам — один лист із персональним посиланням на сторінку оплати. */
+function sendPayLinks_(ss) {
+  if (props_().getProperty('MAIL_OFF')) return;
+  const src = ss.getSheetByName(SRC_SHEET);
+  if (!src || src.getLastRow() < 2) return;
+  const data = src.getDataRange().getValues();
+  const head = data[0].map(String);
+  const col = (...names) => head.findIndex(h => names.map(norm_).includes(norm_(h)));
+  const C = { id: col('Submission ID'), first: col("Ім'я", 'Імʼя'), last: col('Прізвище'), email: col('Електронна пошта', 'Email'),
+    stay: col('Ночуєте в готелі?'), x: col('Потрібна ще ніч у готелі?') };
+  if (C.id < 0 || C.email < 0) return;
+  const sent = new Set(JSON.parse(props_().getProperty('MAILED') || '[]'));
+  let quota = Math.min(MailApp.getRemainingDailyQuota(), 50);
+  const replyTo = props_().getProperty('REPLY_TO') || '';
+  data.slice(1).forEach(r => {
+    const id = String(r[C.id] || ''), to = String(r[C.email] || '').trim();
+    if (!id || sent.has(id) || quota <= 0) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to) || /@example\.(com|org)$/i.test(to)) { sent.add(id); return; }
+    const url = payUrl_({ n: r[C.first], s: r[C.last], stay: C.stay >= 0 ? r[C.stay] : '', x: C.x >= 0 ? r[C.x] : '', sid: id });
+    const text = ['Анкету на Зимову вечірку отримали.', '',
+      'Лишилося оплатити внесок. Ось ваша сторінка з кнопками оплати й реквізитами:', url, '',
+      'Коментар до платежу там уже вписано. Не змінюйте його: за ним ми знаходимо ваш платіж.', '',
+      'До зустрічі в Тернополі!', 'ELSA Ternopil'].join('\n');
+    const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#000">' +
+      '<p style="font-size:18px;font-weight:bold;color:#0A3087;margin:0 0 12px">Анкету на Зимову вечірку отримали</p>' +
+      '<p>Лишилося оплатити внесок.</p>' +
+      `<p><a href="${url}" style="display:inline-block;background:#0A3087;color:#fff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:8px">Перейти до оплати</a></p>` +
+      '<p>Коментар до платежу там уже вписано. Не змінюйте його: за ним ми знаходимо ваш платіж.</p>' +
+      '<p>До зустрічі в Тернополі!<br>ELSA Ternopil</p></div>';
+    const opt = { to, subject: 'Зимова вечірка: оплата внеску', body: text, htmlBody: html, name: 'ELSA Ternopil' };
+    if (replyTo) opt.replyTo = replyTo;
+    MailApp.sendEmail(opt);
+    sent.add(id); quota--;
+  });
+  props_().setProperty('MAILED', JSON.stringify([...sent]));
 }
 
 // ---------- зведення ----------
