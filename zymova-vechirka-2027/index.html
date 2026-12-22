@@ -60,13 +60,20 @@ if (base) {
     <div class="pay"><div class="act"><a class="go" target="_blank" rel="noopener" href="${href}">Оплатити ${sum} грн</a>
       <p class="how">Apple Pay, Google Pay, Mono Pay або картка будь-якого банку. Сума й коментар уже вписані.</p></div>
       <div class="qr" id="qr"></div></div>
-    <h2>Після оплати додайте квитанцію</h2>
-    <div class="rec"><iframe data-tally-src="${esc(tally)}" title="Квитанція про оплату" height="240"></iframe></div>
+    <h2 id="rt" aria-live="polite">Після оплати додайте квитанцію</h2>
+    <div class="rec" id="rec"><iframe data-tally-src="${esc(tally)}" title="Квитанція про оплату" height="240"></iframe></div>
     <p class="foot">Питання? Пишіть Катерині Мадараш у Telegram: <a href="https://t.me/its_katerynaa">@its_katerynaa</a></p>`;
   if (matchMedia("(hover:hover) and (pointer:fine) and (min-width:700px)").matches) {
     const qr = qrcode(0, "L"); qr.addData(href); qr.make();
     document.getElementById("qr").innerHTML = qr.createImgTag(4, 0) + "<p>Або наведіть камеру телефону й оплатіть з нього</p>";
   }
+  // коли квитанцію надіслано, замість форми показуємо власне підтвердження
+  addEventListener("message", e => {
+    if (e.origin !== "https://tally.so" || typeof e.data !== "string" || !e.data.includes("Tally.FormSubmitted")) return;
+    document.querySelector("h1").textContent = "Анкету й квитанцію отримали";
+    document.getElementById("rt").textContent = "Дякуємо! До зустрічі в Тернополі.";
+    document.querySelector(".pay").remove(); document.getElementById("rec").remove(); scrollTo(0, 0);
+  });
   const w = document.createElement("script"); w.src = "https://tally.so/widgets/embed.js"; w.onload = () => window.Tally && Tally.loadEmbeds();
   w.onerror = () => document.querySelectorAll("iframe[data-tally-src]").forEach(f => f.src = f.dataset.tallySrc); document.body.append(w);
 } else {
