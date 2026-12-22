@@ -28,8 +28,8 @@ h1{font-size:26px;line-height:1.2;color:#0A3087;margin-bottom:18px;display:none}
 button{font:inherit;font-size:15px;font-weight:700;color:#0A3087;background:#fff;border:1px solid #0A3087;border-radius:8px;min-height:44px;min-width:116px;padding:0 12px;cursor:pointer;flex:none}
 button.ok{background:#0A3087;color:#fff}
 button:focus-visible,.go:focus-visible{outline:3px solid #9DB2E6;outline-offset:2px}
-.go{display:block;text-align:center;text-decoration:none;background:#0A3087;color:#fff;font-weight:700;font-size:17px;border-radius:10px;padding:13px 16px;margin-bottom:12px}
-.go small{display:block;font-weight:400;font-size:14px}
+.go{display:block;text-align:center;text-decoration:none;background:#0A3087;color:#fff;font-weight:700;font-size:17px;border-radius:10px;padding:14px 12px;margin-top:12px;width:100%;border:0;line-height:1.4}
+button.go.ok{background:#1E6B3A}
 .note{margin-top:14px}
 @media (max-width:345px){.v{font-size:16px}button{min-width:0;font-size:14px}.row{padding:12px 10px}}
 @media (max-width:300px){.row{gap:8px;padding:12px 8px}.v{font-size:14px}button{font-size:13px;padding:0 8px}}
@@ -49,14 +49,18 @@ const row = (k, v, raw, cls = "") => `<div class="row ${cls}"><div><div class="k
 if (!SUMS.includes(sum)) {
   app.innerHTML = `<p>Суму внеску рахує анкета. Спершу <a href="https://tally.so/r/BE1R95">заповніть її</a>, і на останньому кроці зʼявляться реквізити.</p>`;
 } else {
-  const t = Array.from(new TextEncoder().encode("Галицькі вечорниці")).map(b => "%" + b.toString(16).toUpperCase()).join("");
+  let link = /^https:\/\//.test(P.link || "") ? P.link : "";
+  // банка monobank приймає суму й коментар в адресі; інші посилання відкриваємо як є
+  if (/^https:\/\/send\.monobank\.ua\/jar\//.test(link)) link = link.split("?")[0] + `?a=${sum}&t=` + Array.from(new TextEncoder().encode("Галицькі вечорниці")).map(b => "%" + b.toString(16).toUpperCase()).join("");
+  const has = card.length === 16, big = has && !link;
   app.innerHTML =
-    (P.jar ? `<a class="go" target="_blank" rel="noopener" href="https://send.monobank.ua/jar/${P.jar}?a=${sum}&t=${t}">Оплатити ${sum} грн<small>Картка будь-якого банку, Apple Pay, Google Pay</small></a>` : "") +
     `<div class="box">` +
     row("Сума", sum + " грн", sum) +
-    (card.length === 16 ? row("Номер картки", card.replace(/(.{4})(?=.)/g, "$1 "), card, "card") : P.jar ? "" : row("Номер картки", "Додамо тут найближчим часом")) +
-    row("Отримувач", P.name) +
-    `</div>` + (document.body.className ? `<p class="note">У коментарі до платежу вкажіть прізвище та імʼя. Квитанцію завантажте в анкету.</p>` : "");
+    (has ? row("Номер картки", card.replace(/(.{4})(?=.)/g, "$1 "), big ? "" : card, "card") : link ? "" : row("Номер картки", "Додамо тут найближчим часом")) +
+    row("Отримувач", P.name) + `</div>` +
+    (link ? `<a class="go" target="_blank" rel="noopener" href="${link}">Оплатити ${sum} грн</a>` : "") +
+    (big ? `<button type="button" class="go" data-raw="${card}" data-done="Скопійовано. Вставте у своєму банку">Скопіювати номер картки</button>` : "") +
+    (document.body.className ? `<p class="note">У коментарі до платежу вкажіть прізвище та імʼя. Квитанцію завантажте в анкету.</p>` : "");
 }
 function copy(text) {
   const old = () => { const a = document.createElement("textarea"); a.value = text; a.style.cssText = "position:fixed;top:0;opacity:0"; a.readOnly = true; document.body.append(a); a.select(); a.setSelectionRange(0, 99); const ok = document.execCommand("copy"); a.remove(); return ok; };
@@ -65,8 +69,9 @@ function copy(text) {
 document.addEventListener("click", async e => {
   const b = e.target.closest("button[data-raw]"); if (!b) return;
   const ok = await copy(b.dataset.raw);
-  b.textContent = ok ? "Скопійовано" : "Виділіть вручну"; b.classList.toggle("ok", ok);
-  setTimeout(() => { b.textContent = "Скопіювати"; b.classList.remove("ok"); }, 1800);
+  b.dataset.t = b.dataset.t || b.textContent;
+  b.textContent = ok ? b.dataset.done || "Скопійовано" : "Виділіть вручну"; b.classList.toggle("ok", ok);
+  clearTimeout(b.timer); b.timer = setTimeout(() => { b.textContent = b.dataset.t; b.classList.remove("ok"); }, b.dataset.done ? 3500 : 1800);
 });
 </script>
 </body>
