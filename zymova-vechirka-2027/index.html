@@ -2,7 +2,9 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E9EBF5">
+<link rel="preconnect" href="https://tally.so">
 <meta name="robots" content="noindex">
 <title>Оплата внеску · Галицькі вечорниці</title>
 <style>
@@ -12,7 +14,7 @@
 html{-webkit-text-size-adjust:100%}
 body{font-family:Lato,"Helvetica Neue",Arial,sans-serif;color:#000;background:#fff;font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 a{color:#0A3087}
-.head{height:clamp(150px,45vw,225px);background:#C9CDE8 url(img/shapka-wide.jpg) center/cover no-repeat}
+.head{height:clamp(150px,45vw,225px);background:#C9CDE8 url(img/shapka-m.jpg) center/cover no-repeat}
 main{max-width:744px;margin:0 auto;padding:26px max(22px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
 h1{font-size:27px;line-height:1.2;color:#0A3087}
 h2{font-size:20px;line-height:1.25;color:#0A3087;margin-top:34px}
@@ -29,6 +31,7 @@ h2{font-size:20px;line-height:1.25;color:#0A3087;margin-top:34px}
 .rec{margin-top:8px;min-height:240px}
 .rec iframe{display:block;width:calc(100% + 16px);margin:0 -8px;border:0}
 .foot{margin-top:26px;padding-top:18px;border-top:1px solid #E3E6EE;font-size:16px}
+@media (min-width:500px){.head{background-image:url(img/shapka-wide.jpg)}}
 @media (hover:hover) and (pointer:fine) and (min-width:700px){
 .go:hover{background:#082668}
 .qr{display:flex;gap:14px;align-items:center;font-size:15px;color:#595F6E;flex:0 0 280px}
@@ -39,7 +42,6 @@ h2{font-size:20px;line-height:1.25;color:#0A3087;margin-top:34px}
 <div class="head" role="img" aria-label="Галицькі вечорниці, ELSA Ukraine та ELSA Ternopil"></div>
 <main id="app"></main>
 <script src="rekvizyty.js"></script>
-<script src="qrcode.js"></script>
 <script>
 const q = new URLSearchParams(location.search), g = k => (q.get(k) || "").replace(/\s+/g, " ").trim();
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -64,8 +66,11 @@ if (base) {
     <div class="rec" id="rec"><iframe data-tally-src="${esc(tally)}" title="Квитанція про оплату" height="240"></iframe></div>
     <p class="foot">Питання? Пишіть Катерині Мадараш у Telegram: <a href="https://t.me/its_katerynaa">@its_katerynaa</a></p>`;
   if (matchMedia("(hover:hover) and (pointer:fine) and (min-width:700px)").matches) {
-    const qr = qrcode(0, "L"); qr.addData(href); qr.make();
-    document.getElementById("qr").innerHTML = qr.createImgTag(4, 0) + "<p>Або наведіть камеру телефону й оплатіть з нього</p>";
+    const lib = document.createElement("script"); lib.src = "qrcode.js"; document.body.append(lib);
+    lib.onload = () => {
+      const qr = qrcode(0, "L"); qr.addData(href); qr.make();
+      document.getElementById("qr").innerHTML = qr.createImgTag(4, 0) + "<p>Або наведіть камеру телефону й оплатіть з нього</p>";
+    };
   }
   // коли квитанцію надіслано, замість форми показуємо власне підтвердження
   addEventListener("message", e => {
