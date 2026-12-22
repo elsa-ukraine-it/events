@@ -10,68 +10,68 @@
 @font-face{font-family:Lato;src:url(fonts/Lato-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{font-family:Lato,"Helvetica Neue",Arial,sans-serif;color:#000;background:#fff;font-size:16px;line-height:1.4}
+body{font-family:Lato,"Helvetica Neue",Arial,sans-serif;color:#000;background:#fff;font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 a{color:#0A3087}
-.head{display:none}
-.head img{display:block;width:100%;height:auto}
-.page .head{display:block}
-.page main{max-width:640px;margin:0 auto;padding:28px 22px 48px}
-h1{font-size:26px;line-height:1.2;color:#0A3087;margin-bottom:18px;display:none}
-.page h1{display:block}
-.box{border:1px solid #D5DAE6;border-radius:10px;overflow:hidden}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;min-height:68px}
-.row+.row{border-top:1px solid #E3E6EE}
-.k{font-size:14px;color:#595F6E}
-.v{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
-.card .v{white-space:nowrap}
-button{font:inherit;font-size:15px;font-weight:700;color:#0A3087;background:#fff;border:1px solid #0A3087;border-radius:8px;min-height:44px;min-width:116px;padding:0 12px;cursor:pointer;flex:none}
-button.ok{background:#0A3087;color:#fff}
-button:focus-visible,.go:focus-visible{outline:3px solid #9DB2E6;outline-offset:2px}
-.go{display:block;text-align:center;text-decoration:none;background:#0A3087;color:#fff;font-weight:700;font-size:17px;border-radius:10px;padding:14px 12px;margin-top:12px;width:100%;border:0;line-height:1.4}
-button.go.ok{background:#1E6B3A}
-.note{margin-top:14px}
-@media (max-width:345px){.v{font-size:16px}button{min-width:0;font-size:14px}.row{padding:12px 10px}}
-@media (max-width:300px){.row{gap:8px;padding:12px 8px}.v{font-size:14px}button{font-size:13px;padding:0 8px}}
+.head{height:clamp(150px,45vw,225px);background:#C9CDE8 url(img/shapka-wide.jpg) center/cover no-repeat}
+main{max-width:744px;margin:0 auto;padding:26px max(22px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+h1{font-size:27px;line-height:1.2;color:#0A3087}
+h2{font-size:20px;line-height:1.25;color:#0A3087;margin-top:34px}
+.lead{margin-top:8px}
+.sum{font-size:42px;font-weight:700;line-height:1.1;margin-top:20px;font-variant-numeric:tabular-nums}
+.who{margin-top:6px;color:#474C59}
+.pay{display:flex;gap:36px;align-items:center;margin-top:20px}
+.act{flex:1 1 auto;max-width:400px;width:100%}
+.go{display:flex;align-items:center;justify-content:center;min-height:58px;background:#0A3087;color:#fff;font-weight:700;font-size:19px;text-decoration:none;border-radius:12px;padding:10px 16px;touch-action:manipulation}
+.go:active{background:#07215E}
+.go:focus-visible{outline:3px solid #9DB2E6;outline-offset:3px}
+.how{font-size:15px;color:#595F6E;margin-top:10px}
+.qr{display:none}
+.rec{margin-top:8px;min-height:240px}
+.rec iframe{display:block;width:calc(100% + 16px);margin:0 -8px;border:0}
+.foot{margin-top:26px;padding-top:18px;border-top:1px solid #E3E6EE;font-size:16px}
+@media (hover:hover) and (pointer:fine) and (min-width:700px){
+.go:hover{background:#082668}
+.qr{display:flex;gap:14px;align-items:center;font-size:15px;color:#595F6E;flex:0 0 280px}
+.qr img{width:138px;height:138px;image-rendering:pixelated;flex:none}}
 </style>
 </head>
 <body>
-<div class="head"><img src="img/shapka.jpg" alt="Галицькі вечорниці, ELSA Ukraine та ELSA Ternopil" width="2000" height="500"></div>
-<main><h1>Оплата внеску</h1><div id="app"></div></main>
+<div class="head" role="img" aria-label="Галицькі вечорниці, ELSA Ukraine та ELSA Ternopil"></div>
+<main id="app"></main>
 <script src="rekvizyty.js"></script>
+<script src="qrcode.js"></script>
 <script>
-const SUMS = [1100, 1750, 2500, 3250, 1850, 2600, 3350];
-const q = new URLSearchParams(location.search), sum = +q.get("sum");
-if (!q.has("embed")) document.body.className = "page";
-const app = document.getElementById("app"), P = window.PAY || {};
-const card = (P.card || "").replace(/\D/g, "");
-const row = (k, v, raw, cls = "") => `<div class="row ${cls}"><div><div class="k">${k}</div><div class="v">${v}</div></div>${raw ? `<button type="button" data-raw="${raw}" aria-label="Скопіювати: ${k.toLowerCase()}">Скопіювати</button>` : ""}</div>`;
-if (!SUMS.includes(sum)) {
-  app.innerHTML = `<p>Суму внеску рахує анкета. Спершу <a href="https://tally.so/r/BE1R95">заповніть її</a>, і на останньому кроці зʼявляться реквізити.</p>`;
+const q = new URLSearchParams(location.search), g = k => (q.get(k) || "").replace(/\s+/g, " ").trim();
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const name = [g("s"), g("n")].filter(Boolean).join(" "), branch = g("b"), stay = g("st"), x = g("x"), sid = g("sid");
+const housed = /^так/i.test(stay), base = /^ні/i.test(stay) ? 1100 : !housed ? 0 : /alumni/i.test(stay) ? 1850 : 1750;
+const nights = !housed ? 0 : /обидві/i.test(x) ? 2 : /^так/i.test(x) ? 1 : 0, sum = base + nights * 750;
+const what = !housed ? "Без проживання" : "З проживанням" + ["", ", одна додаткова ніч", ", дві додаткові ночі"][nights];
+// monobank переводить адресу в нижній регістр, тому кожен байт коментаря кодуємо як %XX
+const pct = s => Array.from(new TextEncoder().encode(s)).map(b => "%" + b.toString(16).toUpperCase().padStart(2, "0")).join("");
+const app = document.getElementById("app");
+if (base) {
+  const note = ["Галицькі вечорниці", name, branch].filter(Boolean).join(", ");
+  const href = `${PAY.link}?a=${sum}&t=${pct(note)}`;
+  const tally = `https://tally.so/embed/${PAY.receipt}?hideTitle=1&transparentBackground=1&alignLeft=1&dynamicHeight=1&sid=${encodeURIComponent(sid)}&name=${encodeURIComponent(name)}`;
+  app.innerHTML = `<h1>Анкету отримали. Залишилася оплата</h1>
+    <p class="sum">${sum} грн</p>
+    <p class="who">${[name, branch].filter(Boolean).map(esc).join("<br>")}<br>${what}</p>
+    <div class="pay"><div class="act"><a class="go" target="_blank" rel="noopener" href="${href}">Оплатити ${sum} грн</a>
+      <p class="how">Apple Pay, Google Pay, Mono Pay або картка будь-якого банку. Сума й коментар уже вписані.</p></div>
+      <div class="qr" id="qr"></div></div>
+    <h2>Після оплати додайте квитанцію</h2>
+    <div class="rec"><iframe data-tally-src="${esc(tally)}" title="Квитанція про оплату" height="240"></iframe></div>
+    <p class="foot">Питання? Пишіть Катерині Мадараш у Telegram: <a href="https://t.me/its_katerynaa">@its_katerynaa</a></p>`;
+  if (matchMedia("(hover:hover) and (pointer:fine) and (min-width:700px)").matches) {
+    const qr = qrcode(0, "L"); qr.addData(href); qr.make();
+    document.getElementById("qr").innerHTML = qr.createImgTag(4, 0) + "<p>Або наведіть камеру телефону й оплатіть з нього</p>";
+  }
+  const w = document.createElement("script"); w.src = "https://tally.so/widgets/embed.js"; w.onload = () => window.Tally && Tally.loadEmbeds();
+  w.onerror = () => document.querySelectorAll("iframe[data-tally-src]").forEach(f => f.src = f.dataset.tallySrc); document.body.append(w);
 } else {
-  let link = /^https:\/\//.test(P.link || "") ? P.link : "";
-  // банка monobank приймає суму й коментар в адресі; інші посилання відкриваємо як є
-  if (/^https:\/\/send\.monobank\.ua\/jar\//.test(link)) link = link.split("?")[0] + `?a=${sum}&t=` + Array.from(new TextEncoder().encode("Галицькі вечорниці")).map(b => "%" + b.toString(16).toUpperCase()).join("");
-  const has = card.length === 16, big = has && !link;
-  app.innerHTML =
-    `<div class="box">` +
-    row("Сума", sum + " грн", sum) +
-    (has ? row("Номер картки", card.replace(/(.{4})(?=.)/g, "$1 "), big ? "" : card, "card") : link ? "" : row("Номер картки", "Додамо тут найближчим часом")) +
-    row("Отримувач", P.name) + `</div>` +
-    (link ? `<a class="go" target="_blank" rel="noopener" href="${link}">Оплатити ${sum} грн</a>` : "") +
-    (big ? `<button type="button" class="go" data-raw="${card}" data-done="Скопійовано. Вставте у своєму банку">Скопіювати номер картки</button>` : "") +
-    (document.body.className ? `<p class="note">У коментарі до платежу вкажіть прізвище та імʼя. Квитанцію завантажте в анкету.</p>` : "");
+  app.innerHTML = `<h1>Оплата внеску</h1><p class="lead">Суму внеску рахує анкета. <a href="https://tally.so/r/BE1R95">Заповніть її</a>, і після надсилання відкриється ваша сторінка оплати.</p>`;
 }
-function copy(text) {
-  const old = () => { const a = document.createElement("textarea"); a.value = text; a.style.cssText = "position:fixed;top:0;opacity:0"; a.readOnly = true; document.body.append(a); a.select(); a.setSelectionRange(0, 99); const ok = document.execCommand("copy"); a.remove(); return ok; };
-  return navigator.clipboard && !q.has("embed") ? navigator.clipboard.writeText(text).then(() => true, old) : Promise.resolve(old() || (navigator.clipboard ? navigator.clipboard.writeText(text).then(() => true, () => false) : false));
-}
-document.addEventListener("click", async e => {
-  const b = e.target.closest("button[data-raw]"); if (!b) return;
-  const ok = await copy(b.dataset.raw);
-  b.dataset.t = b.dataset.t || b.textContent;
-  b.textContent = ok ? b.dataset.done || "Скопійовано" : "Виділіть вручну"; b.classList.toggle("ok", ok);
-  clearTimeout(b.timer); b.timer = setTimeout(() => { b.textContent = b.dataset.t; b.classList.remove("ok"); }, b.dataset.done ? 3500 : 1800);
-});
 </script>
 </body>
 </html>
